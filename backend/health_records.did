@@ -1,0 +1,56 @@
+type BlockchainIdentity = record {
+  address : text;
+  public_key : text;
+  private_key_hash : text;
+  verification_hash : text;
+  created_at : nat64;
+  verified : bool;
+};
+
+type HealthRecord = record {
+  id : text;
+  title : text;
+  record_type : text;
+  date : text;
+  provider : text;
+  description : text;
+  importance : text;
+  tags : vec text;
+  blockchain_hash : text;
+  created_at : nat64;
+  updated_at : nat64;
+};
+
+type HealthRecordInput = record {
+  title : text;
+  record_type : text;
+  date : text;
+  provider : text;
+  description : text;
+  importance : text;
+  tags : vec text;
+};
+
+type AuthResponse = record {
+  success : bool;
+  user_id : principal;
+  name : text;
+  blockchain_identity : BlockchainIdentity;
+  message : text;
+};
+
+type UserStats = record {
+  total_records : nat32;
+  appointments : nat32;
+  prescriptions : nat32;
+  lab_results : nat32;
+  last_updated : nat64;
+};
+
+service : {
+  register_user : (text, text, text) -> (variant { Ok : AuthResponse; Err : text });
+  authenticate_user : (text, text) -> (variant { Ok : AuthResponse; Err : text }) query;
+  add_health_record : (HealthRecordInput) -> (variant { Ok : text; Err : text });
+  get_user_records : () -> (vec HealthRecord) query;
+  get_user_stats : () -> (UserStats) query;
+}
